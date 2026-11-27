@@ -5,25 +5,32 @@ apa gunanya swap di dalam ssh ?
 Kegunaan Swap Terkait Sesi SSH & Server
 
 • Mencegah sesi SSH terputus atau hang: Saat Anda menjalankan perintah berat lewat SSH (misalnya build aplikasi, kompresi data, atau update paket) dan RAM habis, swap memberi ruang darurat agar sistem tidak langsung freeze atau mematikan proses penting (termasuk daemon SSH).
+
 • Menghindari Out of Memory (OOM) crash: Kernel Linux dapat memindahkan data RAM yang jarang dipakai ke swap, sehingga aplikasi atau proses yang sedang berjalan lewat SSH tidak langsung mati mendadak.
+
 • Memberi waktu untuk monitoring dan perbaikan: Jika server mulai melambat saat dipantau via SSH, swap membantu menahan sistem tetap responsif sementara Anda mengecek atau menghentikan proses bermasalah.
 
 Catatan Penting
 
 • Lebih lambat dari RAM: Swap menggunakan disk/SSD, sehingga kecepatannya jauh di bawah RAM fisik dan tidak menggantikan kebutuhan RAM utama.
+
 • Cek swap via SSH: Anda bisa melihat status swap di server dengan perintah free -m atau cat /proc/swaps.
 Untuk penjelasan lebih rinci mengenai cara kerja dan pengaturan ukurannya, lihat panduan Rumahweb atau IDN.
 Rumahweb Indonesia
+
 Swap Memory: Pengertian, Fungsi dan Cara Cek Kapasitas Swap
 July 30, 2024 — Swap memory: ruang di hard drive/hard disk sebagai perpanjangan/cadangan RAM pada Linux saat RAM penuh. Fungsi: memperluas kapasitas memory (virtual memory), me...
+
 ID-Networkers
 Swap Memory di Linux: Kapan Perlu dan Kapan Harus Dimatikan?
 22 Mei 2025 — Di satu sisi, swap bisa jadi penjaga sesi saat RAM kritis. Misal, kamu buka terlalu banyak tab browser, RAM habis, swap langsung ambil alih.
+
 kosmo.id
 Linux Swap - Kosmo
 27 Agu 2025 — Kenapa Harus Pakai Swap? · Backup RAM → Swap jadi “cadangan” RAM, biar sistem nggak langsung nge-freeze saat RAM penuh. · Hibernasi → Kalau ...
 YouTube·arfy slowy
 1m
+
 [Linux] Swap Memory
 YouTube·ComputerNetworkingNotes
 5m
@@ -40,24 +47,24 @@ Berikut adalah langkah-langkah memasang swap file di VPS berbasis Linux (seperti
 1. Cek Swap dan Kapasitas Disk
 
 Login ke VPS via SSH, lalu periksa apakah swap sudah aktif dan pastikan ruang disk mencukupi:
-bash
+'''bash
 sudo swapon --show
-df -h
+df -h'''
 Gunakan kode dengan hati-hati.
 
 2. Buat File Swap
 
 Alokasikan ukuran file swap (contoh di bawah membuat swap 2 GB; ganti 2G sesuai kebutuhan Anda):
-bash
-sudo fallocate -l 2G /swapfile
+'''bash
+sudo fallocate -l 2G /swapfile'''
 Gunakan kode dengan hati-hati.
-(Jika perintah fallocate tidak didukung di sistem Anda, gunakan: sudo dd if=/dev/zero of=/swapfile bs=1M count=2048)
+(Jika perintah fallocate tidak didukung di sistem Anda, gunakan: ''' sudo dd if=/dev/zero of=/swapfile bs=1M count=2048) '''
 
 3. Atur Izin Akses File
 
 Ubah hak akses agar hanya pengguna root yang bisa membaca dan menulis file swap demi keamanan:
-bash
-sudo chmod 600 /swapfile
+''' bash
+sudo chmod 600 /swapfile'''
 Gunakan kode dengan hati-hati.
 
 4. Format dan Aktifkan Swap
