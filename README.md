@@ -14,7 +14,7 @@ Catatan Penting
 
 • Lebih lambat dari RAM: Swap menggunakan disk/SSD, sehingga kecepatannya jauh di bawah RAM fisik dan tidak menggantikan kebutuhan RAM utama.
 
-• Cek swap via SSH: Anda bisa melihat status swap di server dengan perintah free -m atau cat /proc/swaps.
+• Cek swap via SSH: Anda bisa melihat status swap di server dengan perintah `free -m` atau `cat /proc/swaps`.
 Untuk penjelasan lebih rinci mengenai cara kerja dan pengaturan ukurannya, lihat panduan Rumahweb atau IDN.
 Rumahweb Indonesia
 
@@ -47,62 +47,62 @@ Berikut adalah langkah-langkah memasang swap file di VPS berbasis Linux (seperti
 1. Cek Swap dan Kapasitas Disk
 
 Login ke VPS via SSH, lalu periksa apakah swap sudah aktif dan pastikan ruang disk mencukupi:
-'''bash
+```bash
 sudo swapon --show
-df -h'''
+df -h```
 Gunakan kode dengan hati-hati.
 
 2. Buat File Swap
 
 Alokasikan ukuran file swap (contoh di bawah membuat swap 2 GB; ganti 2G sesuai kebutuhan Anda):
-'''bash
-sudo fallocate -l 2G /swapfile'''
+```bash
+sudo fallocate -l 2G /swapfile```
 Gunakan kode dengan hati-hati.
-(Jika perintah fallocate tidak didukung di sistem Anda, gunakan: ''' sudo dd if=/dev/zero of=/swapfile bs=1M count=2048) '''
+(Jika perintah fallocate tidak didukung di sistem Anda, gunakan: `sudo dd if=/dev/zero of=/swapfile bs=1M count=2048`)
 
 3. Atur Izin Akses File
 
 Ubah hak akses agar hanya pengguna root yang bisa membaca dan menulis file swap demi keamanan:
-''' bash
-sudo chmod 600 /swapfile'''
+```bash
+sudo chmod 600 /swapfile```
 Gunakan kode dengan hati-hati.
 
 4. Format dan Aktifkan Swap
 
 Jadikan file tersebut sebagai area swap dan langsung aktifkan:
-bash
+```bash
 sudo mkswap /swapfile
-sudo swapon /swapfile
+sudo swapon /swapfile```
 Gunakan kode dengan hati-hati.
 
 5. Buat Swap Permanen (Saat Reboot)
 
 Agar swap otomatis aktif kembali setiap kali VPS di-restart, tambahkan entri ke file /etc/fstab:
-bash
-echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```bash
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab```
 Gunakan kode dengan hati-hati.
 
 6. Verifikasi Hasil
 
 Pastikan swap sudah terbaca dan aktif di sistem:
-bash
-free -h
+```bash
+free -h```
 Gunakan kode dengan hati-hati.
 
 Pengaturan Tambahan (Opsional)
 
 Agar VPS tidak terlalu sering menggunakan swap (yang lebih lambat dari RAM) kecuali benar-benar mendesak, atur nilai swappiness ke 10 (default biasanya 60):
-bash
+```bash
 sudo sysctl vm.swappiness=10
-echo 'vm.swappiness=10' | sudo tee -a /etc/sysctl.conf
+echo 'vm.swappiness=10' | sudo tee -a /etc/sysctl.conf```
 Gunakan kode dengan hati-hati.
+
 (Catatan: Metode di atas berlaku untuk VPS berbasis KVM. Pada beberapa VPS berbasis OpenVZ, pengaturan swap dikelola langsung oleh penyedia layanan dan tidak bisa dibuat manual dari dalam OS).
+
 Jika ingin panduan yang lebih spesifik, beri tahu saya:
 • Sistem operasi VPS (Ubuntu, Debian, AlmaLinux, dll.)
 • Kapasitas RAM VPS saat ini
 Saya bisa bantu hitungkan ukuran swap dan nilai swappiness yang paling pas.
-
-saya pakai aws lightsail 1gb cpu ubuntu 24
 
 Untuk AWS Lightsail 1 GB RAM dengan Ubuntu 24.04, ukuran swap yang paling ideal adalah 2 GB (2 kali kapasitas RAM) dengan nilai vm.swappiness=10 serta vm.vfs_cache_pressure=50.
 Instance Lightsail menggunakan virtualisasi KVM dan SSD NVMe, sehingga metode swap file berjalan dengan baik dan cukup responsif saat RAM 1 GB penuh.
@@ -110,27 +110,37 @@ Instance Lightsail menggunakan virtualisasi KVM dan SSD NVMe, sehingga metode sw
 Langkah Pemasangan Swap 2 GB di Ubuntu 24.04
 
 Jalankan perintah berikut secara berurutan di terminal SSH Anda:
-1. Buat file swap 2 GB dan atur izin keamanan:bash
-sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
+1. Buat file swap 2 GB dan atur izin keamanan:
+```bash
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile```
 Gunakan kode dengan hati-hati.
-2. Format menjadi area swap dan aktifkan:bash
-sudo mkswap /swapfile && sudo swapon /swapfile
+
+2. Format menjadi area swap dan aktifkan:
+```bash
+sudo mkswap /swapfile && sudo swapon /swapfile```
 Gunakan kode dengan hati-hati.
-3. Simpan pengaturan agar permanen setelah reboot:bash
-echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+
+3. Simpan pengaturan agar permanen setelah reboot:
+```bash
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab```
 Gunakan kode dengan hati-hati.
+
 4. Optimasi penggunaan memori untuk VPS 1 GB:
-Nilai swappiness=10 membuat Ubuntu hanya memakai swap saat RAM hampir habis, sedangkan vfs_cache_pressure=50 menjaga cache sistem file tetap efisien tanpa membebani disk.bash
+Nilai swappiness=10 membuat Ubuntu hanya memakai swap saat RAM hampir habis, sedangkan vfs_cache_pressure=50 menjaga cache sistem file tetap efisien tanpa membebani disk.
+```bash
 sudo sysctl vm.swappiness=10
 sudo sysctl vm.vfs_cache_pressure=50
-echo -e 'vm.swappiness=10\nvm.vfs_cache_pressure=50' | sudo tee -a /etc/sysctl.conf
+echo -e 'vm.swappiness=10\nvm.vfs_cache_pressure=50' | sudo tee -a /etc/sysctl.conf```
 Gunakan kode dengan hati-hati.
-5. Cek status akhir:bash
-free -h
+
+5. Cek status akhir:
+```bash
+free -h```
 Gunakan kode dengan hati-hati.
 (Pastikan pada baris Swap: sudah muncul 2.0Gi)
 
 Catatan Khusus AWS Lightsail 1 GB
 
 • Kapasitas SSD: Paket Lightsail 1 GB biasanya memiliki disk 40 GB (atau 20 GB pada paket lama), sehingga mengambil 2 GB untuk swap sangat aman dan menyisakan ruang luas untuk aplikasi.
+
 • Batas Beban: Swap sangat efektif mencegah crash saat menjalankan apt update, composer, npm build, atau lonjakan trafik sesaat, tetapi tetap tidak disarankan menjalankan database berat (seperti MySQL/PostgreSQL skala besar) bersamaan dengan aplikasi web berat pada RAM 1 GB
